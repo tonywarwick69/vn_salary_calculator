@@ -1,0 +1,221 @@
+1️⃣ TỔNG QUAN SẢN PHẨM
+Tên ứng dụng:
+
+Vietnam Salary & Personal Income Tax Calculator 2026
+
+Mục tiêu:
+
+Tính toán lương Net sau thuế và bảo hiểm theo luật mới 2026 áp dụng theo:
+
+Luật Thuế thu nhập cá nhân số 109/2025/QH15
+
+Nghị quyết 110/2025/UBTVQH15
+
+Nghị định 73/2024/NĐ-CP
+
+Nghị định 293/2025/NĐ-CP
+
+2️⃣ USER PERSONAS (Ai là người dùng?)
+1. Người lao động (Primary User)
+
+Nhân viên văn phòng
+
+Kỹ sư
+
+Lập trình viên
+
+Nhân sự thử việc
+
+Người nước ngoài làm việc tại VN
+
+Họ muốn:
+
+Biết lương thực nhận
+
+Biết chi tiết thuế từng bậc
+
+So sánh Gross ↔ Net
+
+2. HR / Payroll Officer
+
+Dùng để tính nhanh cho nhân viên
+
+Kiểm tra hợp đồng < 3 tháng
+
+Kiểm tra cư trú / không cư trú
+
+3. Freelancer / Contractor
+
+Muốn biết 10% khấu trừ có đúng không
+
+Muốn ước tính hoàn thuế cuối năm
+
+3️⃣ CORE FEATURES (Tính năng cốt lõi)
+Feature 1: Tính lương NET chuẩn luật 2026
+
+Input:
+
+Gross salary
+
+Số người phụ thuộc
+
+Loại hợp đồng:
+
+3 tháng
+
+< 3 tháng
+
+Tình trạng cư trú:
+
+Resident
+
+Non-resident
+
+Lương đóng bảo hiểm:
+
+Theo lương chính thức
+
+Tự nhập
+
+Output:
+
+BHXH
+
+BHYT
+
+BHTN
+
+Thu nhập trước thuế
+
+Giảm trừ gia cảnh
+
+Thu nhập chịu thuế
+
+Thuế TNCN
+
+Breakdown 5 bậc thuế
+
+Lương NET
+
+Feature 2: Tính riêng cho:
+A. Cá nhân cư trú
+
+Áp dụng biểu thuế lũy tiến 5 bậc
+
+B. Cá nhân không cư trú
+
+Thuế = 20% * Thu nhập chịu thuế
+
+C. Hợp đồng dưới 3 tháng
+
+Thuế = 10% * Gross
+
+Feature 3: Hiển thị breakdown chi tiết từng bậc thuế
+
+Ví dụ:
+
+Bậc	Thu nhập chịu thuế	Thuế suất	Tiền thuế
+Feature 4 (Optional nâng cao)
+
+Export PDF bảng lương
+
+Lưu lịch sử tính toán
+
+So sánh nhiều kịch bản lương
+
+4️⃣ BUSINESS RULES
+1. Giảm trừ gia cảnh
+
+Cá nhân: 15.500.000 VND
+
+Người phụ thuộc: 6.200.000 VND / người
+
+2. Bảo hiểm người lao động
+
+BHXH: 8%
+
+BHYT: 1.5%
+
+BHTN: 1%
+
+3. Thuế lũy tiến 5 bậc (từ 01/01/2026)
+
+| Đến 10tr | 5% |
+| 10–30tr | 10% |
+| 30–60tr | 20% |
+| 60–100tr | 30% |
+| >100tr | 35% |
+
+5️⃣ WORKFLOW (Luồng xử lý)
+🔄 Luồng chính
+User nhập dữ liệu
+        ↓
+Validate input
+        ↓
+Tính bảo hiểm
+        ↓
+Tính thu nhập trước thuế
+        ↓
+Kiểm tra loại cư trú
+        ↓
+    IF non-resident → 20%
+    IF contract < 3 tháng → 10%
+    ELSE → tính theo 5 bậc
+        ↓
+Trả kết quả + breakdown
+6️⃣ SYSTEM ARCHITECTURE
+Backend
+
+FastAPI (Python 3.12+)
+
+Pure calculation service
+
+REST API
+
+Stateless
+
+Frontend
+
+React + TypeScript
+
+Form input
+
+Result dashboard
+
+Table breakdown
+
+7️⃣ API DESIGN
+POST /calculate
+Request
+{
+  "gross_salary": 24000000,
+  "dependents": 0,
+  "resident": true,
+  "contract_over_3_months": true,
+  "insurance_base_salary": 24000000
+}
+Response
+{
+  "gross_salary": 24000000,
+  "insurance": {
+    "bhxh": 1920000,
+    "bhyt": 360000,
+    "bhtn": 240000,
+    "total": 2520000
+  },
+  "income_before_tax": 21480000,
+  "deduction": 15500000,
+  "taxable_income": 5980000,
+  "tax": 299000,
+  "tax_breakdown": [],
+  "net_salary": 21181000
+}
+8️⃣ NON-FUNCTIONAL REQUIREMENTS
+
+Response time < 200ms
+
+Không cần database ở version 1
+
+Đơn vị tiền: VND
+
+Làm tròn đến nghìn đồng

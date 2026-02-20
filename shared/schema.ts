@@ -1,17 +1,17 @@
-import { pgTable, text, serial, integer, boolean, timestamp, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, jsonb, numeric } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
 export const calculations = pgTable("calculations", {
   id: serial("id").primaryKey(),
-  grossSalary: integer("gross_salary").notNull(),
+  grossSalary: numeric("gross_salary").notNull(),
   dependents: integer("dependents").notNull().default(0),
   isResident: boolean("is_resident").notNull().default(true),
   isContractOver3Months: boolean("is_contract_over_3_months").notNull().default(true),
-  insuranceBaseSalary: integer("insurance_base_salary").notNull(),
-  netSalary: integer("net_salary").notNull(),
-  tax: integer("tax").notNull(),
-  totalInsurance: integer("total_insurance").notNull(),
+  insuranceBaseSalary: numeric("insurance_base_salary").notNull(),
+  netSalary: numeric("net_salary").notNull(),
+  tax: numeric("tax").notNull(),
+  totalInsurance: numeric("total_insurance").notNull(),
   details: jsonb("details").notNull(),
   createdAt: timestamp("created_at").defaultNow(),
 });

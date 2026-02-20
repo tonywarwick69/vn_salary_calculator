@@ -11,7 +11,12 @@ export async function registerRoutes(
   
   app.post(api.salary.calculate.path, async (req, res) => {
     try {
-      const input = api.salary.calculate.input.parse(req.body);
+      const bodySchema = api.salary.calculate.input.extend({
+        grossSalary: z.coerce.number().min(0),
+        dependents: z.coerce.number().min(0).default(0),
+        insuranceBaseSalary: z.coerce.number().min(0),
+      });
+      const input = bodySchema.parse(req.body);
       
       const bhxh = input.insuranceBaseSalary * 0.08;
       const bhyt = input.insuranceBaseSalary * 0.015;

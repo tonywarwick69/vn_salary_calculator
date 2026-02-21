@@ -116,13 +116,15 @@ export async function registerRoutes(
       res.status(200).json({ ...responseData, historyId });
       
     } catch (err) {
+      console.error("Error in /api/calculate:", err);
       if (err instanceof z.ZodError) {
         return res.status(400).json({
           message: err.errors[0].message,
           field: err.errors[0].path.join('.')
         });
       }
-      res.status(500).json({ message: "Internal server error" });
+      const errorMessage = err instanceof Error ? err.message : "Unknown error";
+      res.status(500).json({ message: errorMessage });
     }
   });
 

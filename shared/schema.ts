@@ -1,18 +1,18 @@
-import { pgTable, text, serial, integer, boolean, timestamp, jsonb, numeric } from "drizzle-orm/pg-core";
+import { mysqlTable, text, int, boolean, timestamp, json, decimal } from "drizzle-orm/mysql-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const calculations = pgTable("calculations", {
-  id: serial("id").primaryKey(),
-  grossSalary: numeric("gross_salary").notNull(),
-  dependents: integer("dependents").notNull().default(0),
+export const calculations = mysqlTable("calculations", {
+  id: int("id").primaryKey().autoincrement(),
+  grossSalary: decimal("gross_salary", { precision: 18, scale: 2 }).notNull(),
+  dependents: int("dependents").notNull().default(0),
   isResident: boolean("is_resident").notNull().default(true),
   isContractOver3Months: boolean("is_contract_over_3_months").notNull().default(true),
-  insuranceBaseSalary: numeric("insurance_base_salary").notNull(),
-  netSalary: numeric("net_salary").notNull(),
-  tax: numeric("tax").notNull(),
-  totalInsurance: numeric("total_insurance").notNull(),
-  details: jsonb("details").notNull(),
+  insuranceBaseSalary: decimal("insurance_base_salary", { precision: 18, scale: 2 }).notNull(),
+  netSalary: decimal("net_salary", { precision: 18, scale: 2 }).notNull(),
+  tax: decimal("tax", { precision: 18, scale: 2 }).notNull(),
+  totalInsurance: decimal("total_insurance", { precision: 18, scale: 2 }).notNull(),
+  details: json("details").notNull(),
   createdAt: timestamp("created_at").defaultNow(),
 });
 

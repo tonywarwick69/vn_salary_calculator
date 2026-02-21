@@ -1,8 +1,9 @@
-import { drizzle } from "drizzle-orm/node-postgres";
-import pg from "pg";
+import "dotenv/config";
+import { drizzle } from "drizzle-orm/mysql2";
+import mysql from "mysql2/promise";
 import * as schema from "@shared/schema";
 
-const { Pool } = pg;
+const { createPool } = mysql;
 
 if (!process.env.DATABASE_URL) {
   throw new Error(
@@ -10,5 +11,20 @@ if (!process.env.DATABASE_URL) {
   );
 }
 
-export const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-export const db = drizzle(pool, { schema });
+// Parse MySQL connection string: mysql://user:password@host:port/database
+const url = new URL(process.env.DATABASE_URL);
+const host = url.hostname;
+const port = url.port ? parseInt(url.port) : 3306;
+const user = url.username;
+const password = url.password;
+const database = url.pathname.slice(1);
+
+export const pool = createPool({
+  host,
+  port,
+  user,
+  password,
+  database,
+});
+
+export const db = drizzle(pool, { schema, mode: "default" });
